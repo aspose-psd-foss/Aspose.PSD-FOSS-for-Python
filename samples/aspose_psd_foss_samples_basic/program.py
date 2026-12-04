@@ -1,7 +1,15 @@
 import sys
-from aspose_psd_foss.image import Image
+from aspose_psd_foss import Image
 from aspose_psd_foss.psdimage import PsdImage
 from samples.common.samplepathhelper import SamplePathHelper
+
+
+def main():
+    input_path = SamplePathHelper.resolve_input_path(sys.argv[1:])
+    if input_path is None:
+        print_usage()
+        return
+    run_document_inspection(input_path)
 
 
 def run_document_inspection(input_path):
@@ -43,9 +51,9 @@ def print_document_state(image):
     print(f"  ImageResources: {len(image.image_resources)}")
     print(f"  Compression: {image.compression}")
     print(f"  IsFlatten: {image.is_flatten}")
-    active_layer_name = (
-        image.active_layer.name if getattr(image, "active_layer", None) else "<none>"
-    )
+
+    active_layer_name = image.active_layer.name if image.active_layer is not None else "<none>"
+
     print(f"  ActiveLayer: {active_layer_name}")
 
 
@@ -56,8 +64,4 @@ def print_usage():
 
 
 if __name__ == "__main__":
-    input_path = SamplePathHelper.resolve_input_path(sys.argv[1:])
-    if input_path is None:
-        print_usage()
-    else:
-        run_document_inspection(input_path)
+    main()

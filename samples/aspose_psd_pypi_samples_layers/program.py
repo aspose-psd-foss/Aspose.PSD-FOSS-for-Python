@@ -1,14 +1,25 @@
-from aspose_psd_foss import Image, PsdImage
-from samples.common.samplepathhelper import SamplePathHelper
+import sys
+
+from aspose_psd_foss.image import Image
+from aspose_psd_foss.psdimage import PsdImage
+from ..\common\Sa, import SamplePathHelper
+
+
+def main(args):
+    input_path = SamplePathHelper.resolve_input_path(args)
+    if input_path is None:
+        print_usage()
+        return
+    run_layer_inspection(input_path)
 
 
 def run_layer_inspection(input_path):
-    with Image.load(input_path) as img:
-        image = img  # type: PsdImage
-        print_sample_description(input_path, len(image.layers))
-
-        for i, layer in enumerate(image.layers):
-            print_layer(layer, i)
+    image = Image.load(input_path)
+    if not isinstance(image, PsdImage):
+        return
+    print_sample_description(input_path, len(image.layers))
+    for i, layer in enumerate(image.layers):
+        print_layer(layer, i)
 
 
 def print_sample_description(input_path, layer_count):
@@ -35,7 +46,7 @@ def print_layer(layer, index):
     print(f"  BlendModeKey: {layer.blend_mode_key}")
     print(f"  ChannelsCount: {layer.channels_count}")
     print(f"  HasLayerMaskData: {layer.layer_mask_data is not None}")
-    print(f"  BlendingRangesLength: {len(layer.layer_blending_ranges_data)}")
+    print(f"  BlendingRangesLength: {layer.layer_blending_ranges_data.length}")
     print()
 
 

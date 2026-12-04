@@ -4,7 +4,6 @@ from aspose_psd_foss.image import Image
 from aspose_psd_foss.psdimage import PsdImage
 from samples.common.samplepathhelper import SamplePathHelper
 
-
 def main(args):
     input_path = SamplePathHelper.resolve_input_path(args)
     if input_path is None:
@@ -46,7 +45,7 @@ def print_layer(layer, index):
     print(f"  BlendModeKey: {layer.blend_mode_key}")
     print(f"  ChannelsCount: {layer.channels_count}")
     print(f"  HasLayerMaskData: {layer.layer_mask_data is not None}")
-    print(f"  BlendingRangesLength: {len(layer.layer_blending_ranges_data)}")
+    print(f"  BlendingRangesLength: {layer.layer_blending_ranges_data.length}")
     print()
 
 
@@ -57,4 +56,11 @@ def print_usage():
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    import sys
+
+    args = sys.argv[1:]
+    input_path = SamplePathHelper.resolve_input_path(args)
+    if input_path is None:
+        print_usage()
+    else:
+        run_layer_inspection(input_path)

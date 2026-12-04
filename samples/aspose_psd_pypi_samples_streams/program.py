@@ -8,11 +8,11 @@ from aspose_psd_foss.psdimage import PsdImage
 
 
 def print_sample_description(
-    input_path: str,
-    output_path: str,
-    input_byte_count: int,
-    original_position: int,
-    current_position: int,
+        input_path: str,
+        output_path: str,
+        input_byte_count: int,
+        original_position: int,
+        current_position: int,
 ) -> None:
     print("Aspose.PSD Stream Sample")
     print(
@@ -45,7 +45,7 @@ def run_stream_round_trip(input_path: str, output_path: str) -> None:
 
     input_stream = io.BytesIO(input_bytes)
     original_position = input_stream.tell()
-    image = Image.load(input_stream)  # type: ignore[assignment]
+    image = Image.load(input_stream)  # type: PsdImage
 
     print_sample_description(
         input_path,
@@ -67,10 +67,12 @@ def run_stream_round_trip(input_path: str, output_path: str) -> None:
 
 
 if __name__ == "__main__":
+
     input_path = SamplePathHelper.resolve_input_path(sys.argv[1:])
     if input_path is None:
         print_usage()
         sys.exit()
 
     output_path = SamplePathHelper.resolve_output_path(sys.argv[1:], 1, "streams-sample-output.psd")
+
     run_stream_round_trip(input_path, output_path)

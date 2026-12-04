@@ -72,8 +72,15 @@ class PsdTestFixtureBase:
         """
         test_dir = os.path.abspath(os.getenv('PYTEST_CURRENT_TEST', ''))
         test_directory_path = os.path.join(test_dir, 'testdata', file_name)
+
         if os.path.isfile(test_directory_path):
             return test_directory_path
+        else:
+            if "src\\src" in test_dir:
+                test_directory_path = str.replace(test_directory_path, 'src\\src', 'src')
+                test_dir = str.replace(test_dir, 'src\\src', 'src')
+                if os.path.isfile(test_directory_path):
+                    return test_directory_path
 
         repository_path = os.path.abspath(
             os.path.join(test_dir, '../testdata', file_name)
@@ -394,4 +401,20 @@ class PsdTestFixtureBase:
         writer.write_bytes(extra_data)
 
         return stream.getvalue()
+    @classmethod
+    def assert_malformed_block(cls, block_bytes, expected_message_contains=None):
+        """Asserts that parsing a malformed Image Resources block raises PsdLoadException."""
+        import pytest
+        from aspose_psd_foss.bigendianreader import BigEndianReader
+        from aspose_psd_foss.coreexceptions.psdloadexception import PsdLoadException
+        from aspose_psd_foss.resources.imageresourcessection import ImageResourcesSection
+        from aspose_psd_foss.streamcontainer import StreamContainer
+        stream = io.BytesIO(block_bytes)
+        container = StreamContainer(stream, is_read_only=True)
+        section = ImageResourcesSection(container, len(block_bytes))
+        reader = BigEndianReader(container)
+        with pytest.raises(PsdLoadException) as exc_info:
+            section._load_data(reader, len(block_bytes))
+        if expected_message_contains:
+            assert expected_message_contains in str(exc_info.value)
 
