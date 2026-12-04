@@ -1,5 +1,4 @@
 import sys
-
 from aspose_psd_foss import Image
 from aspose_psd_foss.psdimage import PsdImage
 from samples.common.samplepathhelper import SamplePathHelper
@@ -16,10 +15,15 @@ def main():
 def run_document_inspection(input_path):
     image = Image.load(input_path)
     if not isinstance(image, PsdImage):
-        return
-    print_sample_description(input_path)
-    print_header_info(image)
-    print_document_state(image)
+        image = PsdImage(image)
+    try:
+        print_sample_description(input_path)
+        print_header_info(image)
+        print_document_state(image)
+    finally:
+        close = getattr(image, "close", None)
+        if callable(close):
+            close()
 
 
 def print_sample_description(input_path):
@@ -47,7 +51,9 @@ def print_document_state(image):
     print(f"  ImageResources: {len(image.image_resources)}")
     print(f"  Compression: {image.compression}")
     print(f"  IsFlatten: {image.is_flatten}")
+
     active_layer_name = image.active_layer.name if image.active_layer is not None else "<none>"
+
     print(f"  ActiveLayer: {active_layer_name}")
 
 
@@ -59,4 +65,3 @@ def print_usage():
 
 if __name__ == "__main__":
     main()
-

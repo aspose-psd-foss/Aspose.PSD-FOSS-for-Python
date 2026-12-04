@@ -8,10 +8,9 @@ from aspose_psd_foss.layers.layer import Layer
 from aspose_psd_foss_test.psdtestfixturebase import PsdTestFixtureBase
 
 
-class InspectionDtoTests(PsdTestFixtureBase):
+class TestInspectionDto(PsdTestFixtureBase):
     def test_load_document_dtos_read_values(self):
-        test_dir = os.path.join(pytest.config.rootdir, "testdata")
-        image_path = os.path.join(test_dir, "test.psd")
+        image_path = self.get_test_data_path("test.psd")
         image = PsdImage.load(image_path)
 
         assert len(image.resources) == 26
@@ -25,19 +24,18 @@ class InspectionDtoTests(PsdTestFixtureBase):
         assert image.is_icc_profile_untagged is None
         assert image.global_angle == 0
 
-        assert image.color_data_info.kind == PsdColorDataKind.None_
+        assert image.color_data_info.kind == PsdColorDataKind.NONE
         assert image.color_data_info.raw_data_length == 0
         assert image.indexed_palette is None
 
-        assert image.image_data_info.kind == ImageDataKind.Rle
+        assert image.image_data_info.kind == ImageDataKind.RLE
         assert image.image_data_info.row_length_field_size == 2  # sizeof(ushort)
         assert len(image.image_data_info.row_byte_counts) == 300
         assert image.image_data_info.compressed_payload_length > 0
         assert image.image_data_info.uses_prediction is False
 
     def test_load_layer_dtos_read_values(self):
-        test_dir = os.path.join(pytest.config.rootdir, "testdata")
-        image_path = os.path.join(test_dir, "test.psd")
+        image_path = self.get_test_data_path("test.psd")
         image = PsdImage.load(image_path)
         layer: Layer = image.layers[0]
 

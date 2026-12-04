@@ -1,20 +1,36 @@
 import sys
+
 from aspose_psd_foss.image import Image
-from aspose_psd_foss.psdimage import PsdImage
-from aspose_psd_foss.layers.layer import Layer
+
 from aspose_psd_foss.layers.blendmode import BlendMode
-from samples.common.sampleoutputhelper import SampleOutputHelper
+
 from samples.common.samplepathhelper import SamplePathHelper
+from samples.common.sampleoutputhelper import SampleOutputHelper
+
+
+def main():
+    args = sys.argv[1:]
+    input_path = SamplePathHelper.resolve_input_path(args)
+    if input_path is None:
+        print_usage()
+        return
+
+    output_path = SamplePathHelper.resolve_output_path(
+        args, 1, "structural-editing-sample-output.psd"
+    )
+    run_structural_editing(input_path, output_path)
 
 
 def run_structural_editing(input_path, output_path):
-    image = Image.load(input_path)  # returns a PsdImage instance
-    print_sample_description(input_path, output_path, len(image.layers))
+    image = Image.load(input_path)  # type: ignore
 
-    if len(image.layers) == 0:
-        print(
-            "The document has no layers, so no supported mutations were applied."
-        )
+    print_sample_description(
+        input_path, output_path, len(image.layers) if hasattr(image, "layers") else 0
+    )
+
+    if not hasattr(image, "layers") or len(image.layers) == 0:
+        print("The document has no layers, so no supported mutations were applied.")
+
         return
 
     layer = image.layers[0]
@@ -48,9 +64,9 @@ def apply_supported_edits(layer):
     layer.opacity = 128 if layer.opacity == 255 else 255
     layer.clipping = 1 if layer.clipping == 0 else 0
     layer.blend_mode_key = (
-        BlendMode.Multiply
-        if layer.blend_mode_key == BlendMode.Normal
-        else BlendMode.Normal
+
+        BlendMode.MULTIPLY if layer.blend_mode_key == BlendMode.NORMAL else BlendMode.NORMAL
+
     )
 
     layer.left += 1
@@ -80,9 +96,8 @@ def print_usage():
     print(
         "If no input path is provided, the sample tries to use the repository test fixture."
     )
-    print(
-        "If no output path is provided, the sample writes to the repository tmp/ folder."
-    )
+
+    print("If no output path is provided, the sample writes to the repository tmp/ folder.")
 
 
 if __name__ == "__main__":
