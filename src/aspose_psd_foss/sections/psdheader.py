@@ -26,11 +26,13 @@ class PsdHeader:
     PSB_VERSION = 2
 
     def __init__(self):
+
         self._width = 0
         self._height = 0
         self._channels = 0
         self._bit_depth = 0
         self._color_mode = ColorModes.RGB
+        self._original_color_mode = ColorModes.RGB
         self._format_version = PsdVersion.PSD
 
     # --- properties ---
@@ -69,6 +71,11 @@ class PsdHeader:
     def format_version(self) -> int:
         """Gets the strongly typed PSD container version."""
         return self._format_version
+
+    @property
+    def original_color_mode(self) -> int:
+        """Gets the original color mode """
+        return self._original_color_mode
 
     @property
     def is_large_document(self) -> bool:
@@ -122,6 +129,7 @@ class PsdHeader:
         header._bit_depth = bit_depth
         header._color_mode = color_mode
         header._format_version = version
+        header._original_color_mode = color_mode
         return header
 
     @staticmethod

@@ -28,7 +28,7 @@ class PsdImageDocumentState:
             LayerAndMaskSection.empty(),
             ImageData(
                 CompressionMethod.RAW,
-                b"",               # empty bytes for raw image data
+                bytearray(),               # empty bytearray for raw image data
                 structure=ImageDataStructure.create_raw(0)
             ),
         )

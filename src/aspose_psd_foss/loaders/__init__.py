@@ -1,5 +1,6 @@
-from . import psdimageloader
+from aspose_psd_foss.loaders import psdimageloader
 
-from .psdimageloader import (ImageLoader, PsdImageLoader,)
+from aspose_psd_foss.loaders.psdimageloader import (ImageLoader,
+                                                    PsdImageLoader,)
 
 __all__ = ['ImageLoader', 'PsdImageLoader', 'psdimageloader']

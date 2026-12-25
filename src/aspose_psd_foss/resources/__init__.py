@@ -1,18 +1,21 @@
-from . import imageresourceids
-from . import indexedcolorpalette
-from . import indexedcolorpaletteinfo
-from . import preservedresourceblock
-from . import psdresourceinfo
-from . import psdresourcekind
-from . import unknownresource
+from aspose_psd_foss.resources import imageresourceids
+from aspose_psd_foss.resources import indexedcolorpalette
+from aspose_psd_foss.resources import indexedcolorpaletteinfo
+from aspose_psd_foss.resources import preservedresourceblock
+from aspose_psd_foss.resources import psdresourceinfo
+from aspose_psd_foss.resources import psdresourcekind
+from aspose_psd_foss.resources import unknownresource
 
-from .imageresourceids import (ImageResourceIds,)
-from .indexedcolorpalette import (IndexedColorPalette,)
-from .indexedcolorpaletteinfo import (IndexedColorPaletteInfo,)
-from .preservedresourceblock import (PreservedResourceBlock,)
-from .psdresourceinfo import (PsdResourceInfo,)
-from .psdresourcekind import (PsdResourceKind,)
-from .unknownresource import (UnknownResource,)
+from aspose_psd_foss.resources.imageresourceids import (ImageResourceIds,)
+from aspose_psd_foss.resources.indexedcolorpalette import (
+    IndexedColorPalette,)
+from aspose_psd_foss.resources.indexedcolorpaletteinfo import (
+    IndexedColorPaletteInfo,)
+from aspose_psd_foss.resources.preservedresourceblock import (
+    PreservedResourceBlock,)
+from aspose_psd_foss.resources.psdresourceinfo import (PsdResourceInfo,)
+from aspose_psd_foss.resources.psdresourcekind import (PsdResourceKind,)
+from aspose_psd_foss.resources.unknownresource import (UnknownResource,)
 
 __all__ = ['ImageResourceIds', 'IndexedColorPalette',
            'IndexedColorPaletteInfo', 'PreservedResourceBlock',

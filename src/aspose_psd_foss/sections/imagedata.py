@@ -1,3 +1,5 @@
+from typing import Optional
+
 from aspose_psd_foss.bigendianreader import BigEndianReader, SeekOrigin
 from aspose_psd_foss.bigendianwriter import BigEndianWriter
 from aspose_psd_foss.compressionmethod import CompressionMethod
@@ -12,7 +14,7 @@ class ImageData:
     Stores the PSD Image Data section as a compression header plus raw payload bytes.
     """
 
-    def __init__(self, compression: CompressionMethod, raw_data: bytearray, structure: ImageDataStructure = None):
+    def __init__(self, compression: CompressionMethod, raw_data: bytearray, *, structure: Optional[ImageDataStructure] = None):
         """
         Initializes a new instance of the ImageData class.
 
@@ -60,9 +62,9 @@ class ImageData:
         reader.seek(image_data_start, SeekOrigin.BEGIN)
 
         image_data_length = image_data_end - image_data_start
-        raw_data = PsdSectionReader.read_bytes(reader, image_data_length, "Image Data section")
+        raw_data = bytearray(PsdSectionReader.read_bytes(reader, image_data_length, "Image Data section"))
         structure = ImageData._parse_structure(compression, raw_data, is_large_document, height, channel_count)
-        return ImageData(compression, raw_data, structure)
+        return ImageData(compression, raw_data, structure=structure)
 
     def save(self, writer: BigEndianWriter) -> None:
         """

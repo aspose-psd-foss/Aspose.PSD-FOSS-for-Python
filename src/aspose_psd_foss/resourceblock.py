@@ -3,6 +3,10 @@ from __future__ import annotations
 import abc
 from abc import ABC, abstractmethod
 from enum import Enum, auto
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from aspose_psd_foss.streamcontainer import StreamContainer
 
 
 class ResourceBlock(ABC):
@@ -14,7 +18,7 @@ class ResourceBlock(ABC):
     # The ImageReady resource signature.
     RESOURCE_BLOCK_MESA_SIGNATURE = 0x3842494D
 
-    def __init__(self):
+    def __init__(self) -> None:
         # Gets or sets the unique identifier for the resource.
         self.id: int = 0
         # Gets or sets the resource name.
@@ -51,7 +55,7 @@ class ResourceBlock(ABC):
         return self.data_size
 
     @abstractmethod
-    def save(self, stream) -> None:
+    def save(self, stream: StreamContainer) -> None:
         """
         Saves the resource block to the specified stream container.
 

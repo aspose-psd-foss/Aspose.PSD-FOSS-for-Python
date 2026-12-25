@@ -2,7 +2,8 @@ import io
 
 from aspose_psd_foss.bigendianreader import BigEndianReader
 from aspose_psd_foss.coreexceptions.psdloadexception import PsdLoadException
-from aspose_psd_foss.sections.colordata import ColorData
+from ..sections.colordata import ColorData
+from ..colormodes import ColorModes
 from aspose_psd_foss.sections.imagedata import ImageData
 from aspose_psd_foss.sections.imageresourcessection import ImageResourcesSection
 from aspose_psd_foss.sections.layerandmasksection import LayerAndMaskSection
@@ -17,7 +18,8 @@ class PsdImageLoader:
         reader = BigEndianReader(stream, leave_open)
         try:
             header = PsdHeader.load(reader)
-            color_data = ColorData.load(reader, header.color_mode)
+            color_mode = ColorModes(header.color_mode)
+            color_data = ColorData.load(reader, color_mode)
             image_resources_section = ImageResourcesSection.load(reader)
             layer_and_mask_section = LayerAndMaskSectionReader.load(reader, header.is_large_document)
             image_data = ImageData.load(

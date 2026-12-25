@@ -1,18 +1,20 @@
 import os
 import pytest
+from pathlib import Path
+
 from aspose_psd_foss.psdimage import PsdImage
 from aspose_psd_foss.resources.psdresourcekind import PsdResourceKind
 from aspose_psd_foss.sections.psdcolordatakind import PsdColorDataKind
 from aspose_psd_foss.sections.imagedatakind import ImageDataKind
-from aspose_psd_foss.layers.layer import Layer
-from aspose_psd_foss_test.psdtestfixturebase import PsdTestFixtureBase
+from aspose_psd_foss_test.helpers.psdtestfixturebase import PsdTestFixtureBase
 
 
-class TestInspectionDto(PsdTestFixtureBase):
+class TestInspectionDtoTests(PsdTestFixtureBase):
     def test_load_document_dtos_read_values(self):
-        image_path = self.get_test_data_path("test.psd")
-        image = PsdImage.load(image_path)
+        test_path = self.get_test_data_path("test.psd")
+        image = PsdImage.load(str(test_path))
 
+        assert hasattr(image, "resources")
         assert len(image.resources) == 26
         assert image.resources[0].kind == PsdResourceKind.UNKNOWN
         assert image.resources[1].kind == PsdResourceKind.UNKNOWN
@@ -35,9 +37,9 @@ class TestInspectionDto(PsdTestFixtureBase):
         assert image.image_data_info.uses_prediction is False
 
     def test_load_layer_dtos_read_values(self):
-        image_path = self.get_test_data_path("test.psd")
-        image = PsdImage.load(image_path)
-        layer: Layer = image.layers[0]
+        test_path = self.get_test_data_path("test.psd")
+        image = PsdImage.load(str(test_path))
+        layer = image.layers[0]
 
         assert len(layer.channels) == 4
         assert layer.channels[0].channel_id == -1

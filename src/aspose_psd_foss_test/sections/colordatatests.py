@@ -8,9 +8,10 @@ from aspose_psd_foss.bigendianreader import BigEndianReader
 from aspose_psd_foss.resources.indexedcolorpalette import IndexedColorPalette
 from aspose_psd_foss.sections.colordata import ColorData
 from aspose_psd_foss.sections.psdcolordatakind import PsdColorDataKind
-from aspose_psd_foss_test.psdtestfixturebase import PsdTestFixtureBase
 
 import struct
+
+from aspose_psd_foss_test.helpers.psdtestfixturebase import PsdTestFixtureBase
 
 
 class TestColorData(PsdTestFixtureBase):
@@ -35,7 +36,7 @@ class TestColorData(PsdTestFixtureBase):
                 assert color_data.indexed_palette is None
 
     def test_load_indexeddata_parsespalette(self):
-        payload = self._build_indexed_palette_payload()
+        payload = self.build_indexed_palette_payload()
         with self._memory_stream(self._build_color_data_section(payload)) as stream:
             with BigEndianReader(stream, leave_open=True) as reader:
                 color_data = ColorData.load(reader, ColorModes.INDEXED)
@@ -87,12 +88,3 @@ class TestColorData(PsdTestFixtureBase):
     @staticmethod
     def _build_color_data_section(payload: bytes) -> bytes:
         return struct.pack(">I", len(payload)) + payload
-
-    @staticmethod
-    def _build_indexed_palette_payload() -> bytes:
-        payload = bytearray(IndexedColorPalette.EXPECTED_RAW_LENGTH)
-        for i in range(256):
-            payload[i] = i
-            payload[i + 256] = 255 - i
-            payload[i + 512] = 128 + (i % 64)
-        return bytes(payload)
