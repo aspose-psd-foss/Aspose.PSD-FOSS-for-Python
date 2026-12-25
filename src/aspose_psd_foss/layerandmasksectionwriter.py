@@ -99,7 +99,7 @@ class LayerAndMaskSectionWriter:
         :return: The preserved tail bytes, or an empty global mask block when the original section had no tail.
         """
         if len(section.layer_global_mask_and_tail_raw) > 0:
-            return section.layer_global_mask_and_tail_raw
+            return bytearray(section.layer_global_mask_and_tail_raw)
         return bytearray([0, 0, 0, 0])
 
     @staticmethod

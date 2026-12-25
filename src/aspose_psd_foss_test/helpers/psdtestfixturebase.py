@@ -1,6 +1,7 @@
 import os
 import io
 import uuid
+from pathlib import Path
 from typing import Tuple, List
 
 from aspose_psd_foss.psdimage import PsdImage
@@ -63,6 +64,44 @@ class PsdTestFixtureBase:
         return os.path.join(artifact_directory, file_name)
 
     @classmethod
+    def get_output_file_path(cls, filename: str) -> str:
+        current_test = os.environ.get("PYTEST_CURRENT_TEST")
+        if not current_test:
+            raise EnvironmentError("PYTEST_CURRENT_TEST environment variable is not set.")
+
+        # Extract relative test file path from pytest env variable
+        raw_test_path = Path(current_test.split("::")[0])
+
+        # Build candidate paths to search upwards from
+        candidates = [
+            raw_test_path.resolve(),
+            (Path.cwd() / raw_test_path).resolve(),
+            Path.cwd().resolve(),
+        ]
+
+        # Deduplicate consecutive 'src' folders in a cross-platform way
+        cleaned_candidates = []
+        for path in candidates:
+            parts = []
+            for part in path.parts:
+                if part == "src" and parts and parts[-1] == "src":
+                    continue
+                parts.append(part)
+            cleaned_candidates.append(Path(*parts))
+
+        # Search upwards for the 'testdata' directory across all candidate paths
+        for candidate in cleaned_candidates:
+            for parent in [candidate, *candidate.parents]:
+                if (parent / "testdata").is_dir():
+                    output_dir = parent / "output"
+                    output_dir.mkdir(parents=True, exist_ok=True)
+                    return str(output_dir / filename)
+
+        raise FileNotFoundError(
+            f"Could not find a 'testdata' directory above {cleaned_candidates[0]}"
+        )
+
+    @classmethod
     def get_test_data_path(cls, file_name: str) -> str:
         """
         Resolves a test fixture path from the copied test output or the repository testdata folder.
@@ -70,22 +109,49 @@ class PsdTestFixtureBase:
         :param file_name: The fixture file name.
         :return: The resolved fixture path.
         """
-        test_dir = os.path.abspath(os.getenv('PYTEST_CURRENT_TEST', ''))
-        test_directory_path = os.path.join(test_dir, 'testdata', file_name)
+        current_test = os.getenv("PYTEST_CURRENT_TEST", "")
+        # Strip the test function name (everything after '::') to get a valid file path
+        raw_test_path = current_test.split("::")[0] if current_test else ""
 
-        if os.path.isfile(test_directory_path):
-            return test_directory_path
-        else:
-            if "src\\src" in test_dir:
-                test_directory_path = str.replace(test_directory_path, 'src\\src', 'src')
-                test_dir = str.replace(test_dir, 'src\\src', 'src')
-                if os.path.isfile(test_directory_path):
-                    return test_directory_path
+        # Collect candidate starting paths (from pytest env, current working dir, and this script's location)
+        candidates = []
+        if raw_test_path:
+            candidates.append(Path(raw_test_path).resolve())
+            candidates.append((Path.cwd() / raw_test_path).resolve())
+        candidates.append(Path.cwd().resolve())
+        candidates.append(Path(__file__).resolve())
 
-        repository_path = os.path.abspath(
-            os.path.join(test_dir, '../testdata', file_name)
-        )
-        return repository_path
+        # Normalize paths by deduplicating consecutive 'src' segments across all OS separators
+        cleaned_candidates = []
+        for path in candidates:
+            parts = []
+            for part in path.parts:
+                if part == "src" and parts and parts[-1] == "src":
+                    continue
+                parts.append(part)
+            cleaned_candidates.append(Path(*parts))
+
+        # Search upwards from each candidate for 'testdata/<file_name>'
+        for candidate in cleaned_candidates:
+            for parent in [candidate, *candidate.parents]:
+                fixture_path = parent / "testdata" / file_name
+                if fixture_path.is_file():
+                    return str(fixture_path)
+
+        # Fallback: check specific project layout relative to this script (src/aspose_psd_foss_test/testdata)
+        script_dir = Path(__file__).resolve().parent
+        for rel_path in [
+            script_dir / ".." / ".." / "testdata" / file_name,
+            script_dir / ".." / ".." / "src" / "aspose_psd_foss_test" / "testdata" / file_name,
+        ]:
+            resolved_fallback = rel_path.resolve()
+            if resolved_fallback.is_file():
+                return str(resolved_fallback)
+
+        # Return default expected repository path if the file is not found
+        base_dir = cleaned_candidates[0].parent if raw_test_path else Path.cwd()
+        return str((base_dir / ".." / "testdata" / file_name).resolve())
+
 
     @classmethod
     def log_artifact_directory(cls, output_file: str) -> None:
@@ -234,7 +300,7 @@ class PsdTestFixtureBase:
 
         :return: The 768-byte indexed palette payload.
         """
-        payload = bytearray(IndexedColorPalette.expected_raw_length)
+        payload = bytearray(IndexedColorPalette.EXPECTED_RAW_LENGTH)
         for i in range(256):
             payload[i] = i
             payload[i + 256] = 255 - i

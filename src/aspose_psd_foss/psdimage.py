@@ -17,6 +17,7 @@ from aspose_psd_foss.image import Image
 from aspose_psd_foss.layers.globallayermaskinfo import GlobalLayerMaskInfo
 from aspose_psd_foss.layers.layer import Layer
 from aspose_psd_foss.layers.layerresource import LayerResource
+from aspose_psd_foss.rectangle import Rectangle
 from aspose_psd_foss.resourceblock import ResourceBlock
 from aspose_psd_foss.resources.indexedcolorpaletteinfo import IndexedColorPaletteInfo
 from aspose_psd_foss.resources.preservedresourceblock import PreservedResourceBlock
@@ -80,7 +81,7 @@ class PsdImage(Image):
     def color_mode(self) -> ColorModes:
         """Gets the PSD color mode reported by the header."""
         header = self._document.header
-        return header.color_mode if header else ColorModes.RGB
+        return ColorModes(header.color_mode) if header else ColorModes.RGB
 
     @color_mode.setter
     def color_mode(self, value: ColorModes):
@@ -288,6 +289,14 @@ class PsdImage(Image):
         """Gets the parsed image resources for internal verification/tests."""
         return self._document.image_resources_section.resources
 
+    @property
+    def composite_data(self) -> bytes:
+        return self._document.image_data.raw_data
+
+    @property
+    def composite_structure(self) -> bytes:
+        return self._document.image_data.structure
+
     # -- Loading ------------------------------------------------------------
 
     @staticmethod
@@ -302,7 +311,7 @@ class PsdImage(Image):
             if file_path is None:
                 raise ValueError("file_path must not be None")
             if not os.path.isfile(file_path):
-                raise FileNotFoundError(f"File not found: {file_path}")
+                raise FileNotFoundError(f"File not found: {file_path.decode('utf-8', errors='replace') if isinstance(file_path, bytes) else file_path}")
             with open(file_path, "rb") as stream:
                 return PsdImage._load_from_stream(stream)
 
@@ -338,12 +347,27 @@ class PsdImage(Image):
 
     # -- Saving -------------------------------------------------------------
 
-    def save(self, file_path_or_stream):
+    def save(self, file_path_or_stream, options=None, bounds=None):
         """
         Saves the image to a file path or a writable stream.
 
         Mirrors the ``Save(string)`` and ``Save(Stream)`` overloads.
+        Also supports save with options and bounds for PNG export.
+
+        :param file_path_or_stream: The destination file path or stream.
+        :param options: Optional export options (e.g., PngOptions).
+        :param bounds: Optional area to save, as a Rectangle.
         """
+        # Check if options are provided (use the export path)
+        if options is not None:
+            from aspose_psd_foss.rectangle import Rectangle
+            if bounds is None:
+                bounds = Rectangle.Empty
+
+            self.save_with_options(file_path_or_stream, options, bounds)
+            return
+
+        # Original save path (no options)
         if isinstance(file_path_or_stream, (str, bytes, os.PathLike)):
             file_path = file_path_or_stream
             if file_path is None:
@@ -357,11 +381,53 @@ class PsdImage(Image):
             raise ValueError("stream must not be None")
         self._save(stream, leave_open=True)
 
+    def save_with_options(self, file_path_or_stream, options, bounds):
+        """Saves the image with export options (e.g., PNG export)."""
+        from aspose_psd_foss.coreexceptions.imagesaveexception import ImageSaveException
+        from aspose_psd_foss.rectangle import Rectangle
+
+        # Validate bounds before preparing export
+        if not bounds.is_empty and (bounds.width <= 0 or bounds.height <= 0):
+            raise ImageSaveException("The export width and height must be positive.")
+
+        write = self.prepare_export(options, bounds)
+
+        if isinstance(file_path_or_stream, (str, bytes, os.PathLike)):
+            file_path = file_path_or_stream
+            if file_path is None:
+                raise ValueError("file_path must not be None")
+            with open(file_path, "wb") as stream:
+                write(stream)
+            return
+
+        stream = file_path_or_stream
+        if stream is None:
+            raise ValueError("stream must not be None")
+        if not hasattr(stream, "write"):
+            raise ValueError("The destination stream must be writable.")
+        write(stream)
+
     def _save(self, stream, leave_open: bool):
         from aspose_psd_foss.writedescriptors.psdimagewriter import PsdImageWriter
         if self._disposed:
             raise RuntimeError("PsdImage has been disposed.")
         PsdImageWriter.save(self._document, stream, leave_open)
+
+    def prepare_export(self, options, bounds: Rectangle):
+        """Prepares the requested area for PNG export."""
+        if self._disposed:
+            raise RuntimeError("PsdImage has been disposed.")
+
+        # Lazy imports to avoid circular dependency
+        options_type = type(options).__name__
+        if options_type == "PngOptions":
+            from aspose_psd_foss.png.pngcompositewriter import PngCompositeWriter
+            from aspose_psd_foss.imageoptions.pngoptions import PngOptions
+
+            area = bounds if not bounds.is_empty else self.bounds
+            return PngCompositeWriter(self, area).write
+
+        return super().prepare_export(options, bounds)
 
     # -- Disposal -----------------------------------------------------------
 
